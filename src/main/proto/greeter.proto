@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+// Каждый класс-сообщение и сервис генерируется в свой .java-файл (удобнее читать).
+option java_multiple_files = true;
+// Пакет, в который protoc сложит сгенерированные классы.
+option java_package = "com.example.demo.greeter";
+// Имя класса-обёртки (для дескрипторов), даже при java_multiple_files = true.
+option java_outer_classname = "GreeterProto";
+
+package greeter;
+
+// Тестовый сервис-приветствие.
+service Greeter {
+  // Унарный вызов: один запрос -> один ответ.
+  rpc SayHello (HelloRequest) returns (HelloReply);
+}
+
+message HelloRequest {
+  string name = 1;
+}
+
+message HelloReply {
+  string message = 1;
+}

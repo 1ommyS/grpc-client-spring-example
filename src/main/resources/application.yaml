@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: demo1
+  grpc:
+    client:
+      # Именованные каналы. Имя "local" мы указываем в @ImportGrpcClients(target = "local").
+      # ВНИМАНИЕ: в стартере Spring Boot 4 ключ называется "channel" (а не "channels"),
+      # а адрес сервера задаётся через "target".
+      channel:
+        local:
+          target: "localhost:9090"
+        # "default" используется stub'ами, у которых target не задан явно.
+        default:
+          target: "localhost:9090"

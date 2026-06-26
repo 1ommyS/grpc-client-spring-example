@@ -1,0 +1,68 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'com.google.protobuf' version '0.9.6'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+description = 'demo1'
+
+// Версии тулчейна кодогенерации держим в одном месте.
+// protoc должен совпадать с protobuf-java из стартера (4.34.2),
+// а protoc-gen-grpc-java — с версией io.grpc (1.80.0).
+ext {
+    protobufVersion = '4.34.2'
+    grpcVersion = '1.80.0'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-grpc-client'
+
+    // Нужны для компиляции сгенерированного кода (сообщения + stub'ы).
+    // Версии приходят из BOM Spring Boot, поэтому без явных номеров.
+    implementation 'io.grpc:grpc-stub'
+    implementation 'io.grpc:grpc-protobuf'
+    implementation 'com.google.protobuf:protobuf-java'
+
+    // protoc-gen-grpc-java вставляет в код @javax.annotation.Generated,
+    // которого нет в JDK 21 — даём его только на этап компиляции.
+    compileOnly 'org.apache.tomcat:annotations-api:6.0.53'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-grpc-client-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+protobuf {
+    // Скачиваемый бинарь protoc нужной версии.
+    protoc {
+        artifact = "com.google.protobuf:protoc:${protobufVersion}"
+    }
+    // Плагин protoc, который генерирует gRPC stub-классы (*Grpc.java).
+    plugins {
+        grpc {
+            artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}"
+        }
+    }
+    // Включаем grpc-плагин для всех задач генерации (main/test).
+    generateProtoTasks {
+        all()*.plugins {
+            grpc {}
+        }
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
